@@ -1,0 +1,82 @@
+//B32_TCoupleLib.h
+#pragma once
+#pragma message("B32_TCoupleLib.h, Begin, include TFT_eSPI.h, if not already included")
+
+#include <TFT_eSPI.h>
+#include <esp_now.h>
+#include <esp_arduino_version.h>
+#include <WiFi.h>
+#include <MAX31855.h>
+#include <Streaming.h>
+
+enum class eBoardPinColor {
+  eBluePin = 1,
+  eWhitePin,
+  eBlackPin,
+  e3dot2NoPin,
+  eDIYMall3dot5NoPin,
+  eWaveshare4dot3A,
+  eCardputer,
+  eLastPin
+};
+
+const int     wNumTCouples      =  8;
+const int     wMaxLabelChars    = 20;
+const int16_t sLineSpacing      = 35;
+
+const int16_t sLeftLabelX       =  0;
+const int16_t sLeftLabelFirstY  = 70;
+const int16_t sLeftDataX        = 80;
+const int16_t sLeftDataFirstY   = sLeftLabelFirstY;
+
+const int16_t sRightLabelX      = 200;
+const int16_t sRightLabelFirstY = sLeftLabelFirstY;
+const int16_t sRightDataX       = 290;
+const int16_t sRightDataFirstY  = sLeftDataFirstY;
+
+typedef struct stMessageStructure {
+  double adTCoupleDegF[wNumTCouples];
+} stMessageStructure;
+
+extern uint8_t              aucMyMACAddress[];
+extern stMessageStructure   stIncomingReadings;
+extern stMessageStructure   stOutgoingReadings;
+extern stMessageStructure   stErrorReadings;
+extern stMessageStructure   stLastReadings;
+
+extern const char           szSketchName[];
+extern const char           szFileDate[];
+
+extern double               dTCouple0_DegF;
+extern double               dTCouple1_DegF;
+extern double               dTCouple2_DegF;
+
+extern long                 lAliveMsec;
+extern long                 lCurrentMsec;
+extern long                 lNextMsec;
+
+extern MAX31855             TCoupleObject;
+extern TFT_eSPI             Screen;
+extern esp_now_peer_info_t  stPeerInfo;
+
+void  SetupESP_NOW           (void);
+#if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
+void  OnDataRecv             (const esp_now_recv_info_t *info, const uint8_t *pucIncomingData, int wNumBytes);
+#else
+void  OnDataRecv             (const uint8_t *pucMACAddress, const uint8_t *pucIncomingData, int wNumBytes);
+#endif
+void  HandleDataReceived     (void);
+void  SendDataToDisplayBoard (stMessageStructure stReadings);
+bool  bCheckTouch            (uint16_t *pusXCoordParam, uint16_t *pusYCoordParam);
+void  SetupScreen            (uint8_t ucRotation);
+void  DisplayLabels          (void);
+void  UpdateTTGOScreen       (stMessageStructure stReadings);
+void  DisplayData            (stMessageStructure stReadings);
+void  ReadAmbiant            (void);
+void  ReadTCouples           (stMessageStructure& stReadings);
+void  PrintTemperatures      (stMessageStructure stReadings);
+void  PrintTemperature       (double dDegF);
+void  ShowMyMAC              (bool bDisplay);
+void  PrintMyMAC             (void);
+void  SetupPins              (void);
+void  ResetTimer             (void);
