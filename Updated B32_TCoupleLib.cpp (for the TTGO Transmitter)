@@ -1,3 +1,8 @@
+Replace your existing B32_TCoupleLib.cpp with this version—just paste your Cardputer's MAC bytes into aucCardputerMAC[] on line 2
+
+
+
+
 //B32_TCoupleLib.cpp
 #include <B32_TCoupleLib.h>
 #include <Free_Fonts.h>
